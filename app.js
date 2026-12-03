@@ -42,6 +42,10 @@
       archiveLoggedIn: false,
       unlockedArchives: ["pub1999", "med112"],
       readArchives: [], // pub1999, med112, pool09, survey1989
+      unlockedBonusArchives: [],
+      readBonusArchives: [],
+      w99SearchMsg: "",
+      w99SearchOk: false,
       dmQuestionStep: 0,
       dm990417Unlocked: false,
       readLinLetter: false,
@@ -126,6 +130,12 @@
           S.windows[k] = Object.assign({}, def.windows[k], (parsed.windows && parsed.windows[k]) || {});
         });
         S.seenFlags = Object.assign({}, parsed.seenFlags || {});
+        if (!Array.isArray(S.unlockedBonusArchives)) S.unlockedBonusArchives = [];
+        if (!Array.isArray(S.readBonusArchives)) S.readBonusArchives = [];
+        S.w99SearchMsg = "";
+        S.w99SearchOk = false;
+        // 若CH03首次突脸已播放过，重启或再次打开NVR时保持首张湿脚印监控，不再定格鬼脸
+        if (S.nvrScaredOnce) S.nvrScarePhase = "empty";
         // 每次重新打开/刷新网页都先进入Windows开机锁屏输入密码界面（调查进度完整保留）
         S.desktopUnlocked = false;
       }
@@ -421,6 +431,7 @@
     if (winId === "nvr") {
       cctvTimers.forEach((t) => clearTimeout(t));
       cctvTimers = [];
+      if (S.nvrScaredOnce) S.nvrScarePhase = "empty";
     }
     saveState();
     renderWindows();
@@ -446,18 +457,24 @@
     if (S.pdfCurrentId !== pdfId) S.pdfNegative = false;
     S.pdfCurrentId = pdfId;
     S.pdfPage = pageIdx;
-    // 记录1999四大档案核验进度
+    // 记录1999四大主控档案与旁支诡异残卷的已查阅进度
     if (["pub1999", "med112", "pool09", "survey1989"].includes(pdfId)) {
       if (!S.readArchives.includes(pdfId)) {
         S.readArchives.push(pdfId);
         if (S.readArchives.length >= 2 && S.act < 3) advanceToAct3();
       }
     }
+    if ((MYS.BONUS_ARCHIVES_1999 || []).some((b) => b.id === pdfId)) {
+      if (!Array.isArray(S.readBonusArchives)) S.readBonusArchives = [];
+      if (!S.readBonusArchives.includes(pdfId)) S.readBonusArchives.push(pdfId);
+    }
     if (pdfId === "lin_letter" && pageIdx >= 4 && !S.readLinLetter) {
       S.readLinLetter = true;
       setTimeout(() => triggerAct4Crisis(), 1100);
     }
     saveState();
+    // 同步刷新背后的Chrome窗口（确保1999档案镜像站即时从“可打开”更新为“已查阅”及“已阅X/4份”）
+    if (S.windows.chrome && S.windows.chrome.open) renderWindowContent("chrome");
     openWindow("pdf");
     renderWindowContent("pdf");
   }
@@ -1596,14 +1613,34 @@
     } else {
       const q = (tab.libQuery || "").trim().toLowerCase();
       const hits = q
-        ? LIFE.LIBRARY_CATALOG.filter((c) => c.keywords.some((k) => q.includes(k.toLowerCase()) || k.toLowerCase().includes(q)) || c.title.toLowerCase().includes(q))
-        : LIFE.LIBRARY_CATALOG;
+        ? LIFE.LIBRARY_CATALOG.filter((c) =>
+            c.keywords.some((k) => {
+              const kl = k.toLowerCase();
+              return q.includes(kl) || (q.length >= 2 && kl.includes(q));
+            }) ||
+            c.title.toLowerCase().includes(q) ||
+            c.code.toLowerCase().includes(q) ||
+            c.summary.toLowerCase().includes(q)
+          )
+        : LIFE.LIBRARY_CATALOG.filter((c) => !c.hiddenDefault);
       inner = `
-        <form id="lib-cat-form" style="display:flex;gap:8px;margin-bottom:14px;">
-          <input id="lib-cat-inp" type="text" value="${escapeHtml(tab.libQuery || "")}" placeholder="检索馆藏过刊、校报、社团备案（如：校史、1989、林致远、112）" style="flex:1;padding:7px 10px;border:1px solid #cbd5e1;border-radius:4px;font-size:13px;" />
+        <form id="lib-cat-form" style="display:flex;gap:8px;margin-bottom:10px;">
+          <input id="lib-cat-inp" type="text" value="${escapeHtml(tab.libQuery || "")}" placeholder="输入书名、刊名、档号或关键词检索馆藏目录" style="flex:1;padding:7px 10px;border:1px solid #cbd5e1;border-radius:4px;font-size:13px;" />
           <button class="btn-primary" type="submit">目录检索</button>
+          ${q ? `<button id="lib-cat-clear" type="button" style="padding:6px 10px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;border-radius:4px;font-size:12.5px;cursor:pointer;">清空</button>` : ""}
         </form>
-        ${hits.map((c) => `
+        <div style="font-size:12px;color:#64748b;margin-bottom:12px;">
+          ${q
+            ? `关键词「<b>${escapeHtml(tab.libQuery.trim())}</b>」共检索到 <b>${hits.length}</b> 条馆藏记录`
+            : `当前默认展示近期常借常规馆藏（共${hits.length}条）；历史过刊、旧校报及封存目录请通过上方检索框查询。`}
+        </div>
+        ${hits.length === 0 ? `
+          <div class="edu-card">
+            <div class="edu-card-b" style="text-align:center;color:#64748b;padding:24px 12px;">
+              未检索到与「${escapeHtml(tab.libQuery.trim())}」匹配的馆藏目录记录，请更换关键词重试。
+            </div>
+          </div>
+        ` : hits.map((c) => `
           <div class="edu-card">
             <div class="edu-card-h"><span>${escapeHtml(c.title)}</span><span style="font-family:var(--font-mono);font-size:11.5px;color:#64748b;">${c.code}</span></div>
             <div class="edu-card-b">
@@ -1632,18 +1669,56 @@
     const rows = MYS.ARCHIVES_1999.map((a) => {
       const ok = S.unlockedArchives.includes(a.id) && (!a.requiresLogin || S.archiveLoggedIn);
       const read = S.readArchives.includes(a.id);
+      const lockedCode = !S.archiveLoggedIn && a.requiresLogin ? "[已加密]" : "[待检出]";
+      const lockedLabel = !S.archiveLoggedIn && a.requiresLogin
+        ? "封存文件（需工号身份认证后调阅）"
+        : "封存案卷（文件需输入关键词检索调档）";
+      const statusText = read
+        ? '<b style="color:#15803d;">已查阅</b>'
+        : ok
+          ? "可打开"
+          : (!S.archiveLoggedIn && a.requiresLogin ? "未认证" : "封存");
       return `
         <tr>
-          <td style="font-family:var(--font-mono);font-size:12px;">${a.code}</td>
+          <td style="font-family:var(--font-mono);font-size:12px;">${ok ? a.code : `<span style="color:#888;">${lockedCode}</span>`}</td>
           <td>
             ${ok
               ? `<button class="w99-btn" data-open-pdf99="${a.id}" type="button">📄 打开：${escapeHtml(a.title)}</button>`
-              : `<span style="color:#666;">🔒 ${escapeHtml(a.title)}（${!S.archiveLoggedIn ? "需身份认证" : "未检出"}）</span>`}
+              : `<span style="color:#666;">🔒 ${lockedLabel}</span>`}
           </td>
-          <td>${read ? '<b style="color:#15803d;">已查阅</b>' : (ok ? "可打开" : "封存")}</td>
+          <td>${statusText}</td>
         </tr>
       `;
     }).join("");
+
+    const allBonus = MYS.BONUS_ARCHIVES_1999 || [];
+    const unlockedBonusIds = Array.isArray(S.unlockedBonusArchives) ? S.unlockedBonusArchives : [];
+    const readBonusIds = Array.isArray(S.readBonusArchives) ? S.readBonusArchives : [];
+    const unlockedBonus = allBonus.filter((b) => unlockedBonusIds.includes(b.id));
+    const bonusSection = S.archiveLoggedIn ? `
+      <div style="margin-top:14px;border-top:1px dashed #b5b0a0;padding-top:10px;">
+        <div style="font-size:12.5px;color:#444;margin-bottom:8px;">
+          📂 <b>校内异常备查残卷库</b>（已检出 <b>${unlockedBonus.length}/${allBonus.length}</b> 份 · 可在上方检索框输入校园地点、年份或异常词条自由调阅）
+        </div>
+        ${unlockedBonus.length > 0 ? `
+          <table class="w99-tbl">
+            <thead><tr><th style="width:155px;">残卷号</th><th>已检出备查残卷</th><th style="width:66px;">状态</th></tr></thead>
+            <tbody>
+              ${unlockedBonus.map((b) => {
+                const bRead = readBonusIds.includes(b.id);
+                return `
+                  <tr>
+                    <td style="font-family:var(--font-mono);font-size:12px;">${b.code}</td>
+                    <td><button class="w99-btn" data-open-pdf99="${b.id}" type="button">📄 打开：${escapeHtml(b.title)}</button></td>
+                    <td>${bRead ? '<b style="color:#15803d;">已查阅</b>' : "可打开"}</td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        ` : `<div style="font-size:12px;color:#777;background:#f3f1e9;border:1px solid #d4cfc0;padding:8px 10px;">暂未检出旁支备查残卷。可在上方检索框输入您留意到的校内地点、事件或编号进行调档探索。</div>`}
+      </div>
+    ` : "";
 
     return `
       <div class="w99-page">
@@ -1657,9 +1732,9 @@
           </div>
           <div class="w99-marquee">【公告】严禁于每日凌晨02:00–04:00启动CampusNav地图编辑模式！问题反馈请电信息中心林致远（工号990417）。</div>
           <div style="padding:14px 16px;">
-            <p style="margin-top:0;font-size:13px;">本服务器存放1989–1999年校内封存扫描档案。点击已授权文档将调用系统PDF阅读器查看。</p>
+            <p style="margin-top:0;font-size:13px;">本服务器存放1978–1999年校内封存扫描档案。点击已授权文档将调用系统PDF阅读器查看。</p>
             <table class="w99-tbl">
-              <thead><tr><th style="width:155px;">档号</th><th>封存案卷</th><th style="width:66px;">状态</th></tr></thead>
+              <thead><tr><th style="width:155px;">档号</th><th>主控封存案卷</th><th style="width:66px;">状态</th></tr></thead>
               <tbody>${rows}</tbody>
             </table>
 
@@ -1675,14 +1750,15 @@
               </div>
             ` : `
               <div style="background:#dff0d8;border:1px solid #3c763d;padding:9px 12px;margin-top:12px;font-size:12.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center;">
-                <span>已授权工号<b>990417</b>接入封存库（已阅${S.readArchives.length}/4份）</span>
+                <span>已授权工号<b>990417</b>接入封存库（主控案卷已阅${S.readArchives.length}/4份）</span>
                 <form id="w99-search-form" style="display:flex;gap:6px;">
                   <input id="w99-q" type="text" size="18" placeholder="输入档案关键词检索" style="padding:3px 7px;font-family:var(--font-mono);" />
                   <button class="w99-btn" type="submit">检索调档</button>
                 </form>
               </div>
             `}
-            <div id="w99-search-msg" style="font-size:12.5px;color:#990000;margin-top:6px;"></div>
+            <div id="w99-search-msg" style="font-size:12.5px;color:${S.w99SearchOk ? "#15803d" : "#990000"};margin-top:6px;">${escapeHtml(S.w99SearchMsg || "")}</div>
+            ${bonusSection}
           </div>
         </div>
       </div>
@@ -1895,6 +1971,13 @@
         renderChrome(body);
       });
     }
+    const lcc = body.querySelector("#lib-cat-clear");
+    if (lcc) {
+      lcc.addEventListener("click", () => {
+        tab.libQuery = "";
+        renderChrome(body);
+      });
+    }
     body.querySelectorAll("[data-lib-seat]").forEach((b) => {
       b.addEventListener("click", () => {
         const sid = parseInt(b.getAttribute("data-lib-seat"), 10);
@@ -1937,25 +2020,59 @@
     if (ws) {
       ws.addEventListener("submit", (e) => {
         e.preventDefault();
-        const q = body.querySelector("#w99-q").value.trim().toLowerCase();
-        const msg = body.querySelector("#w99-search-msg");
-        if (q.includes("1989") || q.includes("岳溪") || q.includes("清淤") || q.includes("测绘")) {
+        const rawQ = body.querySelector("#w99-q").value.trim();
+        const q = rawQ.toLowerCase();
+        if (!q) {
+          S.w99SearchOk = false;
+          S.w99SearchMsg = "请输入检索关键词后再点击调档。";
+          renderChrome(body);
+          return;
+        }
+
+        // 1. 先检查四大主控封存案卷
+        let coreId = null;
+        if (q.includes("1989") || q.includes("岳溪") || q.includes("清淤") || q.includes("测绘") || q.includes("dhit-survey")) {
+          coreId = "survey1989";
           if (!S.unlockedArchives.includes("survey1989")) S.unlockedArchives.push("survey1989");
-          AUD.playNotify();
-          saveState();
-          renderChrome(body);
-          openPdf("survey1989", 0);
-        } else if (q.includes("第9") || q.includes("第九") || q.includes("9泳") || q.includes("泳") || q.includes("558") || q.includes("岳-09")) {
+        } else if (q.includes("第9") || q.includes("第九") || q.includes("9泳") || q.includes("泳") || q.includes("558") || q.includes("岳-09") || q.includes("pool-1999")) {
+          coreId = "pool09";
           if (!S.unlockedArchives.includes("pool09")) S.unlockedArchives.push("pool09");
+        } else if (q.includes("112") || q.includes("115") || q.includes("118") || q.includes("溺水") || q.includes("陈明") || q.includes("校医院") || q.includes("med-1999")) {
+          coreId = "med112";
+        } else if (q.includes("发布会") || q.includes("1119") || q.includes("launch-1999")) {
+          coreId = "pub1999";
+        }
+
+        // 2. 同时检索10份可扩展校内异常备查残卷
+        const matchedBonus = (MYS.BONUS_ARCHIVES_1999 || []).filter((b) =>
+          b.keywords.some((k) => {
+            const kl = k.toLowerCase();
+            return q.includes(kl) || (q.length >= 2 && kl.includes(q));
+          }) ||
+          b.code.toLowerCase().includes(q) ||
+          (q.length >= 2 && b.title.toLowerCase().includes(q))
+        );
+        if (!Array.isArray(S.unlockedBonusArchives)) S.unlockedBonusArchives = [];
+        matchedBonus.forEach((b) => {
+          if (!S.unlockedBonusArchives.includes(b.id)) S.unlockedBonusArchives.push(b.id);
+        });
+
+        if (coreId) {
+          const coreMeta = MYS.ARCHIVES_1999.find((a) => a.id === coreId);
+          S.w99SearchOk = true;
+          S.w99SearchMsg = `已检出主控封存案卷：${coreMeta ? coreMeta.code : coreId}${matchedBonus.length > 0 ? `（并同步收录${matchedBonus.length}份关联备查残卷至下方列表）` : ""}`;
           AUD.playNotify();
-          saveState();
-          renderChrome(body);
-          openPdf("pool09", 0);
-        } else if (q.includes("112") || q.includes("溺水") || q.includes("陈明")) {
-          openPdf("med112", 0);
+          openPdf(coreId, 0);
+        } else if (matchedBonus.length > 0) {
+          S.w99SearchOk = true;
+          S.w99SearchMsg = `已从备查残卷库检出 ${matchedBonus.length} 份记录（已收录至下方残卷列表）：${matchedBonus.map((b) => b.code).join("、")}`;
+          AUD.playNotify();
+          openPdf(matchedBonus[0].id, 0);
         } else {
           AUD.playError();
-          if (msg) msg.textContent = `封存库未检出与「${q}」匹配的档案记录。`;
+          S.w99SearchOk = false;
+          S.w99SearchMsg = `封存库未检出与「${rawQ}」匹配的档案记录，可尝试更换校内地点、年份或编号。`;
+          renderChrome(body);
         }
       });
     }
@@ -2226,27 +2343,33 @@
         S.nvrChannel = nextCh;
         AUD.playStatic();
         if (nextCh === "CH03") {
-          // 三段式层层递进：0.0s空走廊湿脚印 -> 1.15s走廊中央苍白长发人影 -> 2.35s骤然贴脸突脸轰鸣！
-          S.nvrScarePhase = "empty";
-          renderNvrClient(body);
-          const t1 = setTimeout(() => {
-            if (S.windows.nvr.open && S.nvrChannel === "CH03") {
-              S.nvrScarePhase = "figure";
-              AUD.playStatic();
-              renderNvrClient(document.getElementById("win-body-nvr"));
-            }
-          }, 1150);
-          const t2 = setTimeout(() => {
-            if (S.windows.nvr.open && S.nvrChannel === "CH03") {
-              S.nvrScarePhase = "face";
-              S.nvrScaredOnce = true;
-              AUD.playCctvScare();
-              saveState();
-              renderNvrClient(document.getElementById("win-body-nvr"));
-              if (S.windows.wechat.open) renderWindowContent("wechat");
-            }
-          }, 2350);
-          cctvTimers.push(t1, t2);
+          if (!S.nvrScaredOnce) {
+            // 仅首次打开CH03播放三段式突脸：0.0s空走廊湿脚印 -> 1.15s走廊中央苍白长发人影 -> 2.35s骤然贴脸轰鸣
+            S.nvrScarePhase = "empty";
+            renderNvrClient(body);
+            const t1 = setTimeout(() => {
+              if (S.windows.nvr.open && S.nvrChannel === "CH03") {
+                S.nvrScarePhase = "figure";
+                AUD.playStatic();
+                renderNvrClient(document.getElementById("win-body-nvr"));
+              }
+            }, 1150);
+            const t2 = setTimeout(() => {
+              if (S.windows.nvr.open && S.nvrChannel === "CH03") {
+                S.nvrScarePhase = "face";
+                S.nvrScaredOnce = true;
+                AUD.playCctvScare();
+                saveState();
+                renderNvrClient(document.getElementById("win-body-nvr"));
+                if (S.windows.wechat.open) renderWindowContent("wechat");
+              }
+            }, 2350);
+            cctvTimers.push(t1, t2);
+          } else {
+            // 首次惊吓已播放过：后续再打开CH03仅稳定显示第一张带湿脚印的走廊监控，不再重播鬼脸
+            S.nvrScarePhase = "empty";
+            renderNvrClient(body);
+          }
         } else {
           S.nvrScarePhase = "idle";
           renderNvrClient(body);
