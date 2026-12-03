@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DESKTOP-DHIT402 — Windows</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="act-1">
+
+  <!-- 1. 3.2s黑底合规《虚构声明》 -->
+  <div id="disclaimer-overlay" class="disclaimer-overlay" role="dialog" aria-modal="true">
+    <div class="disclaimer-box">
+      <div class="disclaimer-title">虚 构 声 明</div>
+      <div class="disclaimer-divider"></div>
+      <p>本互动叙事网页作品中出现的「东海理工学院」、校内人物、时间线、档案编号及一切异常事件均系纯艺术创作与虚构设定，与现实世界中任何院校、机构、个人及历史事件无任何关联。</p>
+      <p class="disclaimer-sub">建议佩戴耳机并开启电脑/浏览器声音以获得最佳沉浸体验（本作品后半段含低照度监控惊吓画面与真实音效，心理敏感者可随时点击右下角托盘静音）。</p>
+      <div class="disclaimer-progress"><div id="disclaimer-bar" class="disclaimer-bar"></div></div>
+      <button id="disclaimer-enter-btn" class="disclaimer-btn hidden" type="button">点击开机</button>
+    </div>
+  </div>
+
+  <!-- 2. 后期4.1℃结霜暗角与监控突脸全屏震颤遮罩 -->
+  <div id="frost-vignette" class="frost-vignette" aria-hidden="true"></div>
+
+  <!-- 3. Windows开机锁屏登录界面 -->
+  <div id="lock-screen" class="lock-screen">
+    <div class="lock-bg-img" id="lock-bg-img"></div>
+    <div class="lock-backdrop"></div>
+
+    <div class="lock-top-clock">
+      <div id="lock-clock-time" class="lock-time">02:14</div>
+      <div id="lock-clock-date" class="lock-date">3月12日 星期四</div>
+    </div>
+
+    <div class="lock-login-card">
+      <div class="lock-avatar">陈</div>
+      <div class="lock-username">陈屿</div>
+      <div class="lock-sub">DESKTOP-DHIT402 · 宿舍1-402</div>
+      <form id="lock-form" class="lock-form" autocomplete="off">
+        <input id="lock-pwd-input" class="lock-pwd-input" type="password" placeholder="PIN / 密码" maxlength="20" />
+        <button class="lock-submit-btn" type="submit" title="登录">→</button>
+      </form>
+      <div id="lock-msg" class="lock-msg"></div>
+      <button id="lock-hint-btn" class="lock-hint-link" type="button">忘记密码？查看密码提示</button>
+      <div id="lock-hint-text" class="lock-hint-text hidden">密码提示：我的东海理工学号后六位（贴在右下角便利贴上）</div>
+    </div>
+
+    <!-- 贴在屏幕右下角边框上的真实便利贴 -->
+    <div class="sticky-note-bezel" title="贴在笔记本屏幕边框上的便利贴">
+      <div class="sticky-tape"></div>
+      <div class="sticky-title">备忘便利贴</div>
+      <div class="sticky-line">• 电脑开机密码：<b>240402</b></div>
+      <div class="sticky-line">• 教务网自动记住密码了</div>
+      <div class="sticky-line">• 周四早八高数别睡过！</div>
+    </div>
+
+    <div class="lock-bottom-tray">
+      <span>📶 DHIT-Dorm4-5G</span>
+      <span>🔋 84%</span>
+    </div>
+  </div>
+
+  <!-- 4. Windows桌面主环境 -->
+  <div id="os-desktop" class="os-desktop hidden">
+    <div class="desktop-bg-img" id="desktop-bg-img"></div>
+
+    <!-- 桌面图标网格 -->
+    <div id="desktop-icons" class="desktop-icons" aria-label="桌面图标"></div>
+
+    <!-- 浮动应用窗口层 -->
+    <div id="window-layer" class="window-layer"></div>
+
+    <!-- 微信实时语音来电悬浮窗（第四幕高潮触发！） -->
+    <div id="wx-call-overlay" class="wx-call-overlay hidden">
+      <div class="wx-call-card">
+        <div class="wx-call-ava" id="wx-call-ava">妈</div>
+        <div class="wx-call-name" id="wx-call-name">妈妈</div>
+        <div class="wx-call-status" id="wx-call-status">邀请你进行语音通话…</div>
+        <div class="wx-call-actions">
+          <button id="wx-call-decline" class="wx-call-btn decline" type="button">挂断</button>
+          <button id="wx-call-accept" class="wx-call-btn accept" type="button">接听</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右下角Windows通知气泡堆叠 -->
+    <div id="toast-stack" class="toast-stack"></div>
+
+    <!-- Windows开始菜单（内置存档/结局归档/重置，绝不污染桌面真实感） -->
+    <div id="start-menu" class="start-menu hidden">
+      <div class="start-header">
+        <div class="start-user">
+          <div class="start-ava">陈</div>
+          <div>
+            <div style="font-weight:600;font-size:13.5px;">陈屿（2024级 计科2班）</div>
+            <div style="font-size:11px;color:#94a3b8;">DESKTOP-DHIT402 · 本地账户</div>
+          </div>
+        </div>
+      </div>
+      <div class="start-section-title">常用程序</div>
+      <div class="start-app-grid" id="start-app-grid"></div>
+      <div class="start-section-title">档案与系统维护</div>
+      <div class="start-sys-list">
+        <button id="start-btn-endings" class="start-sys-item" type="button">
+          <span>🗂 查看已解锁结局归档</span>
+          <span id="start-ending-badge" class="start-pill">0/5</span>
+        </button>
+        <button id="start-btn-snap" class="start-sys-item" type="button" disabled>
+          <span>↺ 回溯至02:51临界前快照</span>
+          <span id="start-snap-badge" class="start-pill muted">未生成</span>
+        </button>
+        <button id="start-btn-lock" class="start-sys-item" type="button">
+          <span>🔒 锁定此电脑</span>
+          <span class="start-pill muted">Win+L</span>
+        </button>
+        <button id="start-btn-reset" class="start-sys-item danger" type="button">
+          <span>⚠️ 清除全部本地进度并重新开机</span>
+          <span class="start-pill danger">重置</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Windows底部任务栏 -->
+    <footer class="taskbar" aria-label="Windows任务栏">
+      <div class="tb-left">
+        <button id="btn-start" class="tb-start-btn" type="button" title="开始菜单（存档与结局）">
+          <span class="win-squares"><span></span><span></span><span></span><span></span></span>
+        </button>
+        <div id="tb-windows" class="tb-windows"></div>
+      </div>
+      <div class="tb-tray">
+        <div id="tray-wifi" class="tb-tray-item" title="当前校园网络">📶 DHIT-Dorm4-5G</div>
+        <button id="tray-audio" class="tb-tray-btn" type="button" title="声音开关（真实系统与微信音效）">🔊</button>
+        <div class="tb-tray-item tb-ime">中</div>
+        <div class="tb-clock-box" id="tb-clock-box" title="系统时钟">
+          <div id="tray-time">02:14</div>
+          <div id="tray-date">2026/3/12</div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 5. 结局归档弹窗（从开始菜单打开） -->
+  <div id="archive-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span>🗂 调查归档与多结局记录（<span id="modal-end-cnt">0</span> / 5）</span>
+        <button id="archive-modal-close" class="modal-close" type="button">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="endings-list" class="endings-list"></div>
+        <div style="margin-top:12px;font-size:12px;color:#64748b;line-height:1.6;">
+          提示：本作包含多条深度调查支线与5个结局（含2个坏结局、1个普通结局、1个含镇魔司联动与林致远尾声的真结局，以及1个隐藏结局）。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. 密码/提示小弹窗（用于压缩包解压、监控登录等） -->
+  <div id="os-dialog" class="modal-backdrop hidden">
+    <div class="modal-card os-dialog-card" id="os-dialog-card"></div>
+  </div>
+
+  <!-- 7. 全屏结局演出幕布 -->
+  <div id="ending-overlay" class="ending-overlay hidden"></div>
+
+  <script src="audio.js"></script>
+  <script src="data_life.js"></script>
+  <script src="data_mystery.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
