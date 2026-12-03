@@ -200,19 +200,17 @@
   }
 
   function tryLoadWallpapers() {
-    [["wallpaper_lock", "lock-bg-img"], ["wallpaper_desktop", "desktop-bg-img"]].forEach(([slot, elId]) => {
-      const info = LIFE.PHOTO_SLOTS[slot];
-      if (!info) return;
-      const img = new Image();
-      img.onload = () => {
-        const el = document.getElementById(elId);
-        if (el) {
-          el.style.backgroundImage = `url('${info.file}')`;
-          el.classList.add("loaded");
-        }
-      };
-      img.src = info.file;
-    });
+    const info = LIFE.PHOTO_SLOTS.wallpaper_desktop;
+    if (!info) return;
+    const img = new Image();
+    img.onload = () => {
+      const el = document.getElementById("desktop-bg-img");
+      if (el) {
+        el.style.backgroundImage = `url('${info.file}')`;
+        el.classList.add("loaded");
+      }
+    };
+    img.src = info.file;
   }
 
   // --------------------------------------------------------------------------
@@ -2684,6 +2682,7 @@
   }
 
   loadAll();
+  tryLoadWallpapers();
   initGlobalEvents();
   renderAll();
   bootDisclaimer();
