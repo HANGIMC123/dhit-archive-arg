@@ -18,7 +18,8 @@ window.DHIT_LIFE = {
     lin_ticket_k417:   { file: "assets/img/lin_ticket_k417.jpg", title: "压在信纸上的1999年K417次硬座火车票", meta: "1999-12-21 · K417次", desc: "1999年12月21日K417次硬座票，压在写着“小满亲启：见字如面。”的信纸上。" },
     cctv_ch03_empty:   { file: "assets/img/cctv_ch03_empty.jpg", title: "CH03 4号楼四楼走廊红外监控", meta: "2026-03-12 02:51:18 · CAM 03", desc: "空走廊，地砖有一排刚滴落的湿脚印。" },
     cctv_ch03_figure:  { file: "assets/img/cctv_ch03_figure.jpg", title: "CH03 走廊异常人影", meta: "2026-03-12 02:51:20 · CAM 03", desc: "苍白湿发人影突然出现在402门外走廊中央。" },
-    cctv_ch03_face:    { file: "assets/img/cctv_ch03_face.jpg?v=3", title: "CH03 红外镜头贴脸抓拍", meta: "2026-03-12 02:51:22 · CAM 03", desc: "紧贴红外镜头的惨白无面湿发轮廓。" }
+    cctv_ch03_face:    { file: "assets/img/cctv_ch03_face.jpg?v=3", title: "CH03 红外镜头贴脸抓拍", meta: "2026-03-12 02:51:22 · CAM 03", desc: "紧贴红外镜头的惨白无面湿发轮廓。" },
+    bbs_coat_402:      { file: "assets/img/bbs_coat_402.jpg", title: "402门外走廊吊顶晾羽绒服实拍", meta: "11-28 23:58 · 宿舍走廊", desc: "宿舍402门外楼道吊顶垂挂着一件黑色长款羽绒服。" }
   },
 
   // Windows本地文件资源管理器目录与文件内容

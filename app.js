@@ -1450,7 +1450,9 @@
                   <span>${escapeHtml(fl.time)}</span>
                 </div>
                 <div class="bbs-floor-body" style="${fl.eerie ? "color:#7f1d1d;font-weight:600;" : ""}">${escapeHtml(fl.text)}</div>
-                ${fl.photoSlot ? renderPhotoSlot(fl.photoSlot, "", true) : ""}
+                ${fl.photoSlot ? (fl.photoCompact && LIFE.PHOTO_SLOTS[fl.photoSlot]
+                  ? `<div style="margin:10px 0 4px;"><img src="${escapeHtml(LIFE.PHOTO_SLOTS[fl.photoSlot].file)}" alt="${escapeHtml(LIFE.PHOTO_SLOTS[fl.photoSlot].title)}" style="display:block;max-width:260px;width:100%;height:auto;border-radius:6px;border:1px solid #e2e8f0;" /></div>`
+                  : renderPhotoSlot(fl.photoSlot, "", true)) : ""}
               </div>
             `).join("")}
           </div>
