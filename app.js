@@ -15,6 +15,20 @@
   let topZ = 120;
   let dragState = null;
   let cctvTimers = [];
+  let nvrPreloaded = false;
+  const nvrImgCache = [];
+
+  function preloadNvrImages() {
+    if (nvrPreloaded) return;
+    nvrPreloaded = true;
+    ["cctv_ch01_lobby", "cctv_ch02_corridor", "cctv_ch03_empty", "cctv_ch03_figure", "cctv_ch03_face", "cctv_ch04_printer"].forEach((k) => {
+      const slot = LIFE.PHOTO_SLOTS && LIFE.PHOTO_SLOTS[k];
+      if (!slot) return;
+      const im = new Image();
+      im.src = slot.file;
+      nvrImgCache.push(im);
+    });
+  }
 
   function escapeHtml(s) {
     return String(s || "")
@@ -2363,6 +2377,7 @@
   // 应用6：DH-NVR东海安防监控客户端（含CH03突脸高能吓人机制！！）
   // --------------------------------------------------------------------------
   function renderNvrClient(body) {
+    preloadNvrImages();
     if (!S.nvrLoggedIn) {
       body.innerHTML = `
         <div class="nvr-shell">
@@ -2411,10 +2426,9 @@
       return `
         <div class="nvr-face-frame ${scareCls}">
           <img src="${info.file}" alt="${escapeHtml(info.title)}" style="${brightStyle}"
-            onload="this.style.display='block';this.nextElementSibling.style.display='none';"
             onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
-          <div class="nvr-face-placeholder">
-            <div style="color:#ef4444;font-size:12px;letter-spacing:3px;margin-bottom:8px;">[ LIVE · IR FEED ]</div>
+          <div class="nvr-face-placeholder" style="display:none;">
+            <div style="color:#ef4444;font-size:12px;letter-spacing:3px;margin-bottom:8px;">[ SIGNAL LOST ]</div>
             <div style="font-size:16px;font-weight:700;color:#ffffff;">${escapeHtml(info.title)}</div>
           </div>
         </div>
