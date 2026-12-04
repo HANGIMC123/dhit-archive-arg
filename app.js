@@ -2404,43 +2404,36 @@
     const viewerWarn = isFace || S.nvrScaredOnce;
     let stageInner = "";
 
-    if (ch === "CH03") {
-      const slotKey = isFace ? "cctv_ch03_face" : isFig ? "cctv_ch03_figure" : "cctv_ch03_empty";
+    let bottomOsd = "";
+    const renderCamFrame = (slotKey, scareCls = "", fixedBright = false) => {
       const info = LIFE.PHOTO_SLOTS[slotKey];
-      const brightStyle = isFace ? "" : `filter:brightness(${S.nvrExposure / 100});`;
-      stageInner = `
-        <div class="nvr-face-frame ${isFace ? "nvr-scare-active" : ""}">
+      const brightStyle = fixedBright ? "" : `filter:brightness(${S.nvrExposure / 100}) contrast(1.1);`;
+      return `
+        <div class="nvr-face-frame ${scareCls}">
           <img src="${info.file}" alt="${escapeHtml(info.title)}" style="${brightStyle}"
             onload="this.style.display='block';this.nextElementSibling.style.display='none';"
             onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
           <div class="nvr-face-placeholder">
-            <div style="color:#ef4444;font-size:12px;letter-spacing:3px;margin-bottom:8px;">[ ALERT · IR FEED ]</div>
-            <div style="font-size:18px;font-weight:700;color:#ffffff;">${escapeHtml(info.title)}</div>
+            <div style="color:#ef4444;font-size:12px;letter-spacing:3px;margin-bottom:8px;">[ LIVE · IR FEED ]</div>
+            <div style="font-size:16px;font-weight:700;color:#ffffff;">${escapeHtml(info.title)}</div>
           </div>
         </div>
       `;
+    };
+
+    if (ch === "CH03") {
+      const slotKey = isFace ? "cctv_ch03_face" : isFig ? "cctv_ch03_figure" : "cctv_ch03_empty";
+      stageInner = renderCamFrame(slotKey, isFace ? "nvr-scare-active" : "", isFace);
+      if (isFace) bottomOsd = "⚠️ 红外活体告警：距离0.08m / 34.2℃（402门外）";
     } else if (ch === "CH01") {
-      stageInner = `
-        <div style="text-align:center;padding:24px;max-width:540px;">
-          <div style="color:#64748b;font-size:12px;margin-bottom:10px;">[LIVE FEED · 红外低照度]</div>
-          <div style="font-size:15px;color:#e2e8f0;margin-bottom:8px;">CH01宿舍1-4号楼一楼门禁大厅</div>
-          <div style="font-size:12.5px;color:#94a3b8;line-height:1.8;">大厅空无一人，玻璃大门反锁完好。<br/>门禁叠加日志：<span style="color:#fca5a5;">02:13:47卡号20240402（陈屿）连续刷卡入楼第2次</span>。<br/>画面地面自大门向楼梯间方向留有一串湿漉漉的赤脚印，在四楼拐角处消失。</div>
-        </div>
-      `;
+      stageInner = renderCamFrame("cctv_ch01_lobby");
+      bottomOsd = `STATUS: ONLINE // IR_LED: ON ｜ <span style="color:#fca5a5;">门禁日志：02:13:47 卡号20240402（陈屿）连续刷卡入楼第2次</span>（玻璃大门反锁完好，地面留有通往楼梯间的湿赤脚印）`;
     } else if (ch === "CH02") {
-      stageInner = `
-        <div style="text-align:center;padding:24px;max-width:540px;">
-          <div style="font-size:15px;color:#e2e8f0;margin-bottom:8px;">CH02宿舍东侧连廊（135m · 仅步行通道）</div>
-          <div style="font-size:12.5px;color:#94a3b8;line-height:1.8;">浓重白雾笼罩通道，环境温控传感器报警：<b style="color:#7dd3fc;">4.1℃/相对湿度98%</b>。<br/>${S.nvrExposure >= 150 ? '<span style="color:#86efac;">[曝光增益显影]1989规程记录：四条仅步行虚线窄路严禁纳入16节点锁闭路径。</span>' : '<span style="color:#475569;">[画面照度极低，细节模糊]</span>'}</div>
-        </div>
-      `;
+      stageInner = renderCamFrame("cctv_ch02_corridor");
+      bottomOsd = `温控告警：<b style="color:#7dd3fc;">4.1℃ / 相对湿度98%</b> ｜ ${S.nvrExposure >= 150 ? '<span style="color:#86efac;">[曝光增益显影] 1989规程记录：四条仅步行虚线窄路严禁纳入16节点锁闭路径。</span>' : '<span style="color:#cbd5e1;">[画面照度极低，细节模糊]</span>'}`;
     } else {
-      stageInner = `
-        <div style="text-align:center;padding:24px;max-width:540px;">
-          <div style="font-size:15px;color:#e2e8f0;margin-bottom:8px;">CH04行政楼1F-02自助打印区</div>
-          <div style="font-size:12.5px;color:#94a3b8;line-height:1.8;">大厅彻底漆黑无值守人员。唯独02号自助机屏幕惨白亮起，出纸口悬着一张盖有红章的《陈屿离校/学籍注销证明》。<br/>打印来源IP：<b style="color:#fca5a5;">192.168.14.302 (0.00V)</b></div>
-        </div>
-      `;
+      stageInner = renderCamFrame("cctv_ch04_printer");
+      bottomOsd = `STATUS: ONLINE // IR_LED: ON ｜ 02号自助打印终端异常亮屏，出纸口悬有《陈屿离校证明》 · 来源IP：<b style="color:#fca5a5;">192.168.14.302 (0.00V)</b>`;
     }
 
     body.innerHTML = `
@@ -2453,7 +2446,7 @@
           ${ch === "CH03" ? "" : `<div class="nvr-osd-tl">${ch} · 2026-03-12 ${S.clock}:18</div>`}
           <div class="nvr-osd-tr ${viewerWarn ? "alert" : ""}">当前观看设备：${viewerWarn ? "2台（本机/402室门内）" : "1台（本机）"}</div>
           ${stageInner}
-          ${ch === "CH03" && !isFace ? "" : `<div class="nvr-osd-bl">${isFace ? "⚠️ 红外活体告警：距离0.08m / 34.2℃（402门外）" : "STATUS: ONLINE // IR_LED: ON"}</div>`}
+          ${bottomOsd ? `<div class="nvr-osd-bl">${bottomOsd}</div>` : ""}
           <div class="nvr-scanlines"></div>
         </div>
         <div class="nvr-controls">

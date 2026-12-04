@@ -15,11 +15,14 @@ window.DHIT_LIFE = {
     lin_1999_launch:   { file: "assets/img/lin_1999_launch.jpg", title: "1999-11-19信息化发布会现场旧照片", meta: "SCAN_19991119_01.jpg · 1000×680", desc: "老式胶片扫图：教学楼3五百人报告厅，穿深灰夹克的林致远站在投影台旁，大屏右下角微露红线。" },
     med112_xray:       { file: "assets/img/med112_xray.jpg", title: "#112患者双肺X光正位胸片", meta: "DX-19991203-112 · 900×700", desc: "医院普通黑白双肺X光正位胸片，双下肺呈大片浑浊溺水样积液渗出白影，纯医学实拍质感。" },
     pool_lane09:       { file: "assets/img/pool_lane09.jpg", title: "1999-12-10游泳馆闭馆夜拍抓帧", meta: "HI8_19991210_2214.jpg · 1000×680", desc: "老式家用摄像机夜拍质感，右上角橘色字1999/12/10 22:14，标准8泳道东侧凭空多出一条漆黑狭长深水道。" },
-    lin_ticket_k417:   { file: "assets/img/lin_ticket_k417.jpg", title: "压在信纸上的1999年K417次硬座火车票", meta: "1999-12-21 · K417次", desc: "1999年12月21日K417次硬座票，压在写着“小满亲启：见字如面。”的信纸上。" },
-    cctv_ch03_empty:   { file: "assets/img/cctv_ch03_empty.jpg", title: "CH03 4号楼四楼走廊红外监控", meta: "2026-03-12 02:51:18 · CAM 03", desc: "空走廊，地砖有一排刚滴落的湿脚印。" },
-    cctv_ch03_figure:  { file: "assets/img/cctv_ch03_figure.jpg", title: "CH03 走廊异常人影", meta: "2026-03-12 02:51:20 · CAM 03", desc: "苍白湿发人影突然出现在402门外走廊中央。" },
-    cctv_ch03_face:    { file: "assets/img/cctv_ch03_face.jpg?v=3", title: "CH03 红外镜头贴脸抓拍", meta: "2026-03-12 02:51:22 · CAM 03", desc: "紧贴红外镜头的惨白无面湿发轮廓。" },
-    bbs_coat_402:      { file: "assets/img/bbs_coat_402.jpg", title: "402门外走廊吊顶晾羽绒服实拍", meta: "11-28 23:58 · 宿舍走廊", desc: "宿舍402门外楼道吊顶垂挂着一件黑色长款羽绒服。" }
+    lin_ticket_k417:    { file: "assets/img/lin_ticket_k417.jpg", title: "压在信纸上的1999年K417次硬座火车票", meta: "1999-12-21 · K417次", desc: "1999年12月21日K417次硬座票，压在写着“小满亲启：见字如面。”的信纸上。" },
+    cctv_ch01_lobby:    { file: "assets/img/cctv_ch01_lobby.jpg", title: "CH01 宿舍1一楼门禁大厅红外监控", meta: "2026-03-12 02:13:47 · CAM 01", desc: "门禁大厅玻璃门反锁完好，地砖留有一串通往楼梯间的湿赤脚印。" },
+    cctv_ch02_corridor: { file: "assets/img/cctv_ch02_corridor.jpg", title: "CH02 宿舍东侧连廊红外监控", meta: "2026-03-12 02:14:18 · CAM 02", desc: "仅步行室外连廊浓雾弥漫，地面潮湿反光，环境温度4.1℃。" },
+    cctv_ch03_empty:    { file: "assets/img/cctv_ch03_empty.jpg", title: "CH03 4号楼四楼走廊红外监控", meta: "2026-03-12 02:51:18 · CAM 03", desc: "空走廊，地砖有一排刚滴落的湿脚印。" },
+    cctv_ch03_figure:   { file: "assets/img/cctv_ch03_figure.jpg", title: "CH03 走廊异常人影", meta: "2026-03-12 02:51:20 · CAM 03", desc: "苍白湿发人影突然出现在402门外走廊中央。" },
+    cctv_ch03_face:     { file: "assets/img/cctv_ch03_face.jpg?v=3", title: "CH03 红外镜头贴脸抓拍", meta: "2026-03-12 02:51:22 · CAM 03", desc: "紧贴红外镜头的惨白无面湿发轮廓。" },
+    cctv_ch04_printer:  { file: "assets/img/cctv_ch04_printer.jpg", title: "CH04 行政楼1F自助打印区红外监控", meta: "2026-03-12 02:14:00 · CAM 04", desc: "漆黑大厅中唯独02号自助打印终端惨白亮屏，出纸口悬着一张纸页。" },
+    bbs_coat_402:       { file: "assets/img/bbs_coat_402.jpg", title: "402门外走廊吊顶晾羽绒服实拍", meta: "11-28 23:58 · 宿舍走廊", desc: "宿舍402门外楼道吊顶垂挂着一件黑色长款羽绒服。" }
   },
 
   // Windows本地文件资源管理器目录与文件内容
