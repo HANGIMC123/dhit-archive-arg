@@ -2530,11 +2530,23 @@
     const ov = document.getElementById("ending-overlay");
     ov.classList.remove("hidden");
 
+    const isLightEnd = id === "BE2" || id === "NE";
+    const creatorBox = `
+      <div style="margin-top:20px;padding:12px 16px;border-radius:6px;border:1px solid ${isLightEnd ? "#cbd5e1" : "rgba(148,163,184,0.28)"};background:${isLightEnd ? "#f8fafc" : "rgba(15,23,42,0.72)"};color:${isLightEnd ? "#334155" : "#cbd5e1"};font-family:var(--font-ui);font-size:12.5px;line-height:1.8;text-align:center;">
+        <div style="font-weight:700;color:${isLightEnd ? "#0f172a" : "#e2e8f0"};margin-bottom:4px;">感谢游玩《东海理工学院异常档案 · 第十七号坐标系》</div>
+        <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px;">
+          <span>哔哩哔哩：<b style="color:${isLightEnd ? "#0369a1" : "#7dd3fc"};">镇魔司东海署异常档案</b></span>
+          <span>小红书：<b style="color:${isLightEnd ? "#be123c" : "#fda4af"};">东海校园信息中心</b></span>
+        </div>
+      </div>
+    `;
+
     const btns = `
       <div style="margin-top:22px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
         ${localStorage.getItem(SNAP_KEY) ? `<button id="e-snap" class="btn-primary" type="button">↺ 回溯至02:51快照（探索其他结局）</button>` : ""}
         <button id="e-desk" class="btn-secondary" type="button">返回桌面（保留已解锁结局）</button>
       </div>
+      ${creatorBox}
     `;
 
     if (id === "BE1") {
@@ -2609,7 +2621,7 @@
               </div>
               <div style="font-size:12.5px;color:#1e293b;line-height:1.6;">
                 <div style="font-weight:700;color:#0b3b75;">[SYSTEM RELAY] 原始数据包已密转外部绝密专班档案站（0717）</div>
-                <div>跨站核验口令：<b>DH-171029</b> / <b>990417</b> ｜ 外部档案站：
+                <div>跨站核验口令：<b>K417</b> / <b>20240402</b> / <b>990417</b> ｜ 外部档案站：
                   <a href="https://zms0717.top/" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;font-weight:700;text-decoration:underline;">https://zms0717.top/</a>
                 </div>
               </div>
