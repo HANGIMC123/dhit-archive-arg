@@ -1429,19 +1429,24 @@
   // --- Chrome站点3：「明月畔」校内论坛 & 知识问答加密私信 ---
   function renderSiteBBS(tab) {
     const bbsTab = tab.bbsTab || "posts";
+    const curB = tab.bbsBoard || "全部";
+    const bbsQ = (tab.bbsQuery || "").trim();
+    const bbsQLow = bbsQ.toLowerCase();
     let mainHtml = "";
 
     if (bbsTab === "posts" && tab.bbsThreadId) {
       const th = MYS.BBS_POSTS.find((p) => p.id === tab.bbsThreadId);
       if (th) {
+        const replyCnt = Math.max(0, th.floors.length - 1);
         mainHtml = `
-          <div style="margin-bottom:10px;">
+          <div style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <button class="btn-secondary" id="bbs-back-list" type="button">← 返回帖子列表</button>
+            <span style="font-size:12px;color:#64748b;">版块：${escapeHtml(th.board)} ｜ 共 ${replyCnt} 条回复 ｜ ${th.views} 次浏览</span>
           </div>
           <div class="bbs-thread-card">
             <div style="padding:14px 18px;background:#f8fafc;border-bottom:1px solid #e5e7eb;">
               <div style="font-size:16.5px;font-weight:700;color:#111827;">${escapeHtml(th.title)}</div>
-              <div style="font-size:12px;color:#64748b;margin-top:4px;">版块：${escapeHtml(th.board)} ｜ 楼主：${escapeHtml(th.author)}（注册${th.reg}）｜ 浏览：${th.views}</div>
+              <div style="font-size:12px;color:#64748b;margin-top:4px;">楼主：${escapeHtml(th.author)}（注册${th.reg}）｜ 发帖时间：${escapeHtml(th.time)} ｜ IP属地：${escapeHtml(th.ip)}</div>
             </div>
             ${th.floors.map((fl, i) => `
               <div class="bbs-floor">
@@ -1459,25 +1464,51 @@
         `;
       }
     } else if (bbsTab === "posts") {
-      const boards = ["全部", "日常灌水", "失物/奇事", "二手/拼车", "历史归档"];
-      const curB = tab.bbsBoard || "全部";
-      const list = MYS.BBS_POSTS.filter((p) => curB === "全部" || p.board === curB || (curB === "失物/奇事" && p.pinned));
+      const boards = ["全部", "日常灌水", "学习/选课", "失物/奇事", "二手/拼车", "历史归档"];
+      const countOf = (b) => MYS.BBS_POSTS.filter((p) => b === "全部" || p.board === b || (b === "失物/奇事" && p.pinned)).length;
+      const list = MYS.BBS_POSTS.filter((p) => {
+        const boardOk = curB === "全部" || p.board === curB || (curB === "失物/奇事" && p.pinned);
+        if (!boardOk) return false;
+        if (!bbsQLow) return true;
+        return (
+          p.title.toLowerCase().includes(bbsQLow) ||
+          p.author.toLowerCase().includes(bbsQLow) ||
+          p.board.toLowerCase().includes(bbsQLow) ||
+          p.floors.some((fl) => fl.text.toLowerCase().includes(bbsQLow) || fl.user.toLowerCase().includes(bbsQLow))
+        );
+      });
       mainHtml = `
         <div class="bbs-board-pills">
-          ${boards.map((b) => `<button class="bbs-pill ${curB === b ? "active" : ""}" data-bbs-board="${b}" type="button">${b}</button>`).join("")}
+          ${boards.map((b) => `<button class="bbs-pill ${curB === b ? "active" : ""}" data-bbs-board="${b}" type="button">${b} <span style="opacity:0.72;font-size:11px;">(${countOf(b)})</span></button>`).join("")}
         </div>
+        ${bbsQ ? `
+          <div style="margin-bottom:10px;padding:7px 12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;font-size:12.5px;color:#1e3a8a;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span>搜索「<b>${escapeHtml(bbsQ)}</b>」：在「${escapeHtml(curB)}」版块中找到 <b>${list.length}</b> 篇帖子</span>
+            <button id="bbs-search-clear" type="button" style="border:1px solid #93c5fd;background:#fff;color:#1d4ed8;border-radius:4px;padding:2px 8px;font-size:12px;cursor:pointer;">清空搜索</button>
+          </div>
+        ` : ""}
         <div class="bbs-list">
-          ${list.map((p) => `
-            <div class="bbs-row ${p.pinned ? "pinned" : ""}" data-bbs-tid="${p.id}">
-              <div style="flex:1;min-width:0;">
-                ${p.pinned ? `<span class="bbs-tag pin">置顶异常</span>` : p.arch ? `<span class="bbs-tag arch">历史归档</span>` : `<span class="bbs-tag">${escapeHtml(p.board)}</span>`}
-                <span style="font-size:13.5px;font-weight:${p.pinned || p.arch ? "600" : "500"};color:${p.pinned ? "#991b1b" : "#111827"};">${escapeHtml(p.title)}</span>
+          ${list.length === 0 ? `
+            <div style="padding:30px 14px;text-align:center;color:#64748b;font-size:13px;">当前条件下未找到匹配帖子，试试切换「全部」版块或更换关键词。</div>
+          ` : list.map((p) => {
+            const hasPic = p.floors.some((fl) => !!fl.photoSlot);
+            const tagCls = p.pinned ? "pin" : p.arch ? "arch" : p.board === "学习/选课" ? "study" : "";
+            const tagTxt = p.pinned ? "置顶异常" : p.arch ? "历史归档" : p.board;
+            const replies = Math.max(0, p.floors.length - 1);
+            return `
+              <div class="bbs-row ${p.pinned ? "pinned" : ""}" data-bbs-tid="${p.id}">
+                <div class="bbs-row-top">
+                  <span class="bbs-tag ${tagCls}">${escapeHtml(tagTxt)}</span>
+                  ${hasPic ? `<span class="bbs-tag pic">📷 图</span>` : ""}
+                  <span style="font-size:13.5px;font-weight:${p.pinned || p.arch ? "600" : "500"};color:${p.pinned ? "#991b1b" : "#111827"};">${escapeHtml(p.title)}</span>
+                </div>
+                <div class="bbs-row-meta">
+                  <span>${escapeHtml(p.author)} · ${escapeHtml(p.time)}</span>
+                  <span>💬 ${replies}回复 &nbsp; 👁 ${p.views}浏览</span>
+                </div>
               </div>
-              <div style="font-size:11.5px;color:#64748b;white-space:nowrap;flex-shrink:0;">
-                ${escapeHtml(p.author)} · ${escapeHtml(p.time.split(" ")[0])}
-              </div>
-            </div>
-          `).join("")}
+            `;
+          }).join("")}
         </div>
       `;
     } else {
@@ -1517,6 +1548,10 @@
       }
 
       mainHtml = `
+        <div style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
+          <button class="btn-secondary" data-bbs-tab="posts" type="button">← 返回论坛广场</button>
+          <span style="font-size:12px;color:#64748b;">我的站内私信箱（共 ${MYS.BBS_DMS.length} 条会话）</span>
+        </div>
         <div class="bbs-dm-grid">
           <div class="bbs-dm-list">
             ${MYS.BBS_DMS.map((d) => `
@@ -1534,6 +1569,53 @@
       `;
     }
 
+    const hotIds = ["t_select_course", "t_coat_402", "t_run_app", "t_campus_cat", "t_xiaoman_search"];
+    const hotPosts = hotIds.map((id) => MYS.BBS_POSTS.find((p) => p.id === id)).filter(Boolean);
+
+    const sidebarHtml = `
+      <aside class="bbs-side">
+        <div class="bbs-card">
+          <div class="bbs-user-row">
+            <div class="bbs-avatar">陈</div>
+            <div style="min-width:0;">
+              <div style="font-size:13.5px;font-weight:700;color:#0f172a;">陈屿</div>
+              <div style="font-size:11.5px;color:#64748b;">计科2班 · 学号20240402</div>
+            </div>
+          </div>
+          <button type="button" class="bbs-dm-card ${S.dm990417Unlocked ? "unlocked" : ""}" data-bbs-tab="dm">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+              <span style="font-weight:700;font-size:13px;">✉️ 站内私信箱</span>
+              <span class="bbs-dm-badge ${S.dm990417Unlocked ? "ok" : ""}">${S.dm990417Unlocked ? "已解密" : "1条加密未读"}</span>
+            </div>
+            <div style="font-size:12px;line-height:1.55;">
+              ${S.dm990417Unlocked
+                ? "共3条私信会话（含远行者_990417完整备份）"
+                : "🔒 收到「远行者_990417」发来的加密私信，点击查收并验证"}
+            </div>
+            <div style="margin-top:6px;font-size:12px;font-weight:700;">${bbsTab === "dm" ? "当前正在私信箱中" : "立即进入私信箱 →"}</div>
+          </button>
+        </div>
+
+        <div class="bbs-card">
+          <div class="bbs-card-title">
+            <span>🔥 校园热议榜</span>
+            <span style="font-size:11px;font-weight:400;color:#94a3b8;">实时浏览</span>
+          </div>
+          ${hotPosts.map((hp, idx) => `
+            <div class="bbs-hot-item" data-bbs-tid="${hp.id}">
+              <span class="bbs-hot-rank ${idx < 3 ? "top" : ""}">${idx + 1}</span>
+              <span style="flex:1;min-width:0;line-height:1.45;">${escapeHtml(hp.title)}</span>
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="bbs-card" style="font-size:12px;color:#64748b;line-height:1.7;">
+          <div class="bbs-card-title" style="margin-bottom:6px;">📌 社区公告</div>
+          欢迎来到东海理工实名校内社区！文明发帖，理性吃瓜。2004–2019年老帖已统一封存于「<button type="button" data-bbs-jump-arch="1" style="border:none;background:none;padding:0;color:#1d4ed8;cursor:pointer;text-decoration:underline;font-size:12px;">历史归档</button>」版块供只读查阅。
+        </div>
+      </aside>
+    `;
+
     return `
       <div class="bbs-page">
         <div class="bbs-top">
@@ -1541,12 +1623,31 @@
             <span style="font-size:16.5px;font-weight:700;letter-spacing:1px;">明月畔 · 东海理工校内论坛</span>
             <span style="font-size:11.5px;color:#94a3b8;margin-left:8px;">bbs.dhit.edu.cn</span>
           </div>
-          <div class="bbs-nav-btns">
-            <button class="bbs-btn ${bbsTab === "posts" ? "active" : ""}" data-bbs-tab="posts">全部帖子</button>
-            <button class="bbs-btn ${bbsTab === "dm" ? "active" : ""}" data-bbs-tab="dm">站内私信${!S.dm990417Unlocked ? "(1加密)" : ""}</button>
+          <form id="bbs-search-form" class="bbs-search">
+            <input id="bbs-search-inp" type="text" value="${escapeHtml(bbsQ)}" placeholder="搜校内帖子、关键词或发帖人..." />
+            <button class="bbs-btn" type="submit">搜帖</button>
+          </form>
+        </div>
+
+        <div class="bbs-subnav">
+          <button class="bbs-subtab ${bbsTab === "posts" && curB !== "历史归档" ? "active" : ""}" data-bbs-tab="posts" type="button">
+            📋 论坛广场
+          </button>
+          <button class="bbs-subtab ${bbsTab === "dm" ? "active" : ""} ${!S.dm990417Unlocked ? "dm-attn" : ""}" data-bbs-tab="dm" type="button">
+            ✉️ 站内私信
+            <span class="bbs-dm-badge ${S.dm990417Unlocked ? "ok" : ""}">${S.dm990417Unlocked ? "3" : "1条加密未读"}</span>
+          </button>
+          <button class="bbs-subtab ${bbsTab === "posts" && curB === "历史归档" ? "active" : ""}" data-bbs-jump-arch="1" type="button">
+            📂 历史归档区
+          </button>
+        </div>
+
+        <div class="bbs-wrap">
+          <div class="bbs-layout">
+            <div class="bbs-main">${mainHtml}</div>
+            ${sidebarHtml}
           </div>
         </div>
-        <div class="bbs-wrap">${mainHtml}</div>
       </div>
     `;
   }
@@ -1905,14 +2006,46 @@
 
     // 3. 明月畔论坛 & 加密私信事件
     body.querySelectorAll("[data-bbs-tab]").forEach((b) => {
-      b.addEventListener("click", () => { tab.bbsTab = b.getAttribute("data-bbs-tab"); tab.bbsThreadId = null; renderChrome(body); });
+      b.addEventListener("click", () => {
+        const nextTab = b.getAttribute("data-bbs-tab");
+        tab.bbsTab = nextTab;
+        tab.bbsThreadId = null;
+        if (nextTab === "posts" && tab.bbsBoard === "历史归档") tab.bbsBoard = "全部";
+        renderChrome(body);
+      });
     });
+    body.querySelectorAll("[data-bbs-jump-arch]").forEach((b) => {
+      b.addEventListener("click", () => {
+        tab.bbsTab = "posts";
+        tab.bbsThreadId = null;
+        tab.bbsBoard = "历史归档";
+        renderChrome(body);
+      });
+    });
+    const bsf = body.querySelector("#bbs-search-form");
+    if (bsf) {
+      bsf.addEventListener("submit", (e) => {
+        e.preventDefault();
+        tab.bbsQuery = body.querySelector("#bbs-search-inp").value.trim();
+        tab.bbsTab = "posts";
+        tab.bbsThreadId = null;
+        renderChrome(body);
+      });
+    }
+    const bsc = body.querySelector("#bbs-search-clear");
+    if (bsc) {
+      bsc.addEventListener("click", () => {
+        tab.bbsQuery = "";
+        renderChrome(body);
+      });
+    }
     body.querySelectorAll("[data-bbs-board]").forEach((b) => {
       b.addEventListener("click", () => { tab.bbsBoard = b.getAttribute("data-bbs-board"); renderChrome(body); });
     });
     body.querySelectorAll("[data-bbs-tid]").forEach((r) => {
       r.addEventListener("click", () => {
         const tid = r.getAttribute("data-bbs-tid");
+        tab.bbsTab = "posts";
         tab.bbsThreadId = tid;
         if (tid === "t_1999_floppy" || tid === "t_xiaoman_search") markSeen("linZhiyuan");
         if (tid === "t_1989_village") markSeen("seen1989");

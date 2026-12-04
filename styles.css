@@ -604,31 +604,93 @@ body.act-4 .tb-clock-box { color: #fca5a5; }
 .edu-tbl th { background: #f8fafc; color: #475569; }
 .edu-tbl tr.anom { background: #fef2f2; color: #991b1b; font-weight: 600; }
 
-/* 站点样式 C：「明月畔」校内社区论坛（参考《沂河往事》暮间论坛真实质感！） */
-.bbs-page { min-height: 100%; background: #f3f4f6; color: #1f2937; }
+/* 站点样式 C：「明月畔」校内社区论坛（现代高校BBS双栏结构 + 醒目站内私信入口） */
+.bbs-page { min-height: 100%; background: #f1f5f9; color: #1f2937; }
 .bbs-top { background: #1e293b; color: #f8fafc; padding: 11px 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.bbs-search { display: flex; align-items: center; gap: 6px; flex: 1; max-width: 310px; min-width: 180px; }
+.bbs-search input {
+  flex: 1; min-width: 0; padding: 5px 10px; border-radius: 4px;
+  border: 1px solid rgba(148,163,184,0.35); background: rgba(15,23,42,0.55);
+  color: #f8fafc; font-size: 12.5px; outline: none;
+}
+.bbs-search input::placeholder { color: #94a3b8; }
+.bbs-search input:focus { border-color: #60a5fa; background: rgba(15,23,42,0.85); }
 .bbs-nav-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .bbs-btn { border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.08); color: #f1f5f9; padding: 4px 11px; border-radius: 4px; font-size: 12px; cursor: pointer; }
 .bbs-btn.active, .bbs-btn:hover { background: #2563eb; border-color: #3b82f6; }
-.bbs-wrap { max-width: 960px; margin: 14px auto 34px; padding: 0 14px; }
-.bbs-board-pills { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
-.bbs-pill { border: 1px solid #cbd5e1; background: #fff; color: #475569; padding: 4px 11px; border-radius: 14px; font-size: 12px; cursor: pointer; }
+
+/* 醒目白色二级主导航栏（论坛广场 / 站内私信 / 历史归档） */
+.bbs-subnav {
+  background: #ffffff; border-bottom: 1px solid #e2e8f0;
+  padding: 0 18px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+}
+.bbs-subtab {
+  position: relative; border: none; background: transparent; color: #475569;
+  padding: 10px 14px; font-size: 13.5px; font-weight: 600; cursor: pointer;
+  border-bottom: 2.5px solid transparent; display: inline-flex; align-items: center; gap: 6px;
+}
+.bbs-subtab:hover { color: #0f172a; background: #f8fafc; }
+.bbs-subtab.active { color: #1d4ed8; border-bottom-color: #2563eb; }
+.bbs-subtab.dm-attn { color: #b91c1c; }
+.bbs-subtab.dm-attn.active { color: #b91c1c; border-bottom-color: #dc2626; }
+.bbs-dm-badge {
+  background: #dc2626; color: #fff; font-size: 11px; font-weight: 700;
+  padding: 1px 7px; border-radius: 99px; line-height: 1.5;
+}
+.bbs-dm-badge.ok { background: #16a34a; }
+
+.bbs-wrap { max-width: 980px; margin: 14px auto 34px; padding: 0 14px; }
+.bbs-layout { display: grid; grid-template-columns: minmax(0, 1fr) 236px; gap: 14px; align-items: start; }
+.bbs-main { min-width: 0; }
+.bbs-side { display: flex; flex-direction: column; gap: 12px; }
+.bbs-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 13px 14px; }
+.bbs-card-title { font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+.bbs-user-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.bbs-avatar {
+  width: 38px; height: 38px; border-radius: 50%; background: #2563eb; color: #fff;
+  font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.bbs-dm-card {
+  width: 100%; text-align: left; border-radius: 6px; padding: 10px 11px; cursor: pointer;
+  border: 1px solid #fecaca; background: #fef2f2; color: #7f1d1d; transition: background 0.15s;
+}
+.bbs-dm-card:hover { background: #fee2e2; }
+.bbs-dm-card.unlocked { border-color: #bfdbfe; background: #eff6ff; color: #1e3a8a; }
+.bbs-dm-card.unlocked:hover { background: #dbeafe; }
+.bbs-hot-item {
+  display: flex; align-items: baseline; gap: 7px; padding: 6px 4px;
+  border-bottom: 1px dashed #eef2f7; cursor: pointer; font-size: 12.5px; color: #334155;
+}
+.bbs-hot-item:last-child { border-bottom: none; }
+.bbs-hot-item:hover { color: #1d4ed8; }
+.bbs-hot-rank {
+  display: inline-block; width: 17px; height: 17px; line-height: 17px; text-align: center;
+  border-radius: 3px; font-size: 11px; font-weight: 700; flex-shrink: 0; background: #e2e8f0; color: #475569;
+}
+.bbs-hot-rank.top { background: #fee2e2; color: #b91c1c; }
+
+.bbs-board-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 11px; }
+.bbs-pill { border: 1px solid #cbd5e1; background: #fff; color: #475569; padding: 4px 10px; border-radius: 14px; font-size: 12px; cursor: pointer; }
 .bbs-pill.active { background: #1e293b; color: #fff; border-color: #1e293b; }
-.bbs-list { background: #fff; border: 1px solid #e5e7eb; border-radius: 6px; overflow: hidden; }
+.bbs-list { background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; overflow: hidden; }
 .bbs-row {
-  padding: 11px 15px; border-bottom: 1px solid #f1f5f9; cursor: pointer;
-  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  padding: 11px 14px; border-bottom: 1px solid #f1f5f9; cursor: pointer;
+  display: flex; flex-direction: column; gap: 5px;
 }
 .bbs-row:hover { background: #f8fafc; }
 .bbs-row.pinned { background: #fffafa; }
-.bbs-tag { font-size: 11px; padding: 1px 6px; border-radius: 3px; background: #e2e8f0; color: #334155; margin-right: 6px; white-space: nowrap; flex-shrink: 0; }
+.bbs-row-top { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.bbs-row-meta { font-size: 11.5px; color: #64748b; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.bbs-tag { font-size: 11px; padding: 1px 6px; border-radius: 3px; background: #e2e8f0; color: #334155; white-space: nowrap; flex-shrink: 0; }
 .bbs-tag.pin { background: #fee2e2; color: #991b1b; font-weight: 700; }
 .bbs-tag.arch { background: #fef3c7; color: #92400e; }
-.bbs-thread-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 6px; overflow: hidden; }
+.bbs-tag.study { background: #dbeafe; color: #1e40af; }
+.bbs-tag.pic { background: #dcfce7; color: #166534; }
+.bbs-thread-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; overflow: hidden; }
 .bbs-floor { padding: 14px 18px; border-bottom: 1px solid #eef2f7; }
 .bbs-floor-meta { font-size: 12px; color: #64748b; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .bbs-floor-body { font-size: 13.5px; line-height: 1.85; color: #1f2937; white-space: pre-line; }
-.bbs-dm-grid { display: grid; grid-template-columns: 230px 1fr; background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; min-height: 400px; overflow: hidden; }
+.bbs-dm-grid { display: grid; grid-template-columns: 220px 1fr; background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; min-height: 410px; overflow: hidden; }
 .bbs-dm-list { border-right: 1px solid #e2e8f0; background: #f8fafc; }
 .bbs-dm-item { padding: 11px 13px; border-bottom: 1px solid #e5e7eb; cursor: pointer; font-size: 13px; }
 .bbs-dm-item.active { background: #dbeafe; font-weight: 600; color: #1e3a8a; }
@@ -822,6 +884,7 @@ body.act-4 .tb-clock-box { color: #fca5a5; }
   .wx-shell:not(.mobile-chat-open) .wx-chat-area { display: none; }
   .wx-mobile-back { display: inline-flex !important; }
   .exp-sidebar { width: 112px; }
+  .bbs-layout { grid-template-columns: 1fr; }
   .bbs-dm-grid { grid-template-columns: 1fr; }
   .lib-grid { grid-template-columns: repeat(4, 1fr); }
   .tb-tray-item:first-child, .tb-ime { display: none; }
